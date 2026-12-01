@@ -168,7 +168,7 @@ full_df["case_category"] = pd.cut(
     labels=["Low (0–10)", "Moderate (11–50)", "High (>50)"]
 )
 
-plt.figure(figsize=(10, 6))
+plt.figure(figsize=(11, 4))
 
 sns.scatterplot(
     data=full_df,

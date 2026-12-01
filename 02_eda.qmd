@@ -54,22 +54,95 @@ full_df[["conf_cases", "temp_avg", "temp_max", "temp_min", "precip_total", "humi
 ```{python}
 
 # Cases per year
+plt.rcParams["font.family"] = "Times New Roman"
 
-full_df["weekdate"] = pd.to_datetime(full_df["weekdate"])
-
-plt.figure(figsize=(14, 5))
+fig, ax = plt.subplots(figsize=(16, 4))
 
 sns.lineplot(
     data=full_df,
     x="weekdate",
-    y="conf_cases"
+    y="conf_cases",
+    color="#427AA1",
+    linewidth=1.2,
+    ax=ax
 )
 
-plt.title("Weekly Confirmed Dengue Cases in Puerto Rico (1986–2023)")
-plt.xlabel("Year")
-plt.ylabel("Confirmed Dengue Cases")
+# Vertical lines separating dataset splits
+for date in ["2016-01-01", "2020-01-01"]:
+    ax.axvline(
+        pd.Timestamp(date),
+        color="#17365D",
+        linestyle="--",
+        linewidth=1.5
+    )
+
+# Label each period
+for date, label in [
+    ("2001-01-01", "Training"),
+    ("2018-01-01", "Validation"),
+    ("2022-01-01", "Test")
+]:
+    ax.text(
+        pd.Timestamp(date),
+        0.95,
+        label,
+        transform=ax.get_xaxis_transform(),
+        ha="center",
+        va="top",
+        fontsize=12,
+        fontweight="bold",
+        color="#17365D"
+    )
+
+ax.set_title(
+    "Weekly Confirmed Dengue Cases in Puerto Rico (1986–2023)",
+    fontsize=15,
+    fontweight="bold",
+    pad=15
+)
+
+ax.set_xlabel("Year")
+ax.set_ylabel("Confirmed Dengue Cases")
+ax.set_ylim(top=600)
+
 plt.tight_layout()
-plt.savefig("images/01_weekly_cases_all_time.png")
+
+
+
+
+ax.axvspan(
+    pd.Timestamp("1986-01-01"),
+    pd.Timestamp("2016-01-01"),
+    color="#17365D",
+    alpha=0.04
+)
+
+ax.axvspan(
+    pd.Timestamp("2016-01-01"),
+    pd.Timestamp("2020-01-01"),
+    color="#427AA1",
+    alpha=0.10
+)
+
+ax.axvspan(
+    pd.Timestamp("2020-01-01"),
+    pd.Timestamp("2024-01-01"),
+    color="#54A69B",
+    alpha=0.12
+)
+
+ax.set_xlim(
+    pd.Timestamp("1986-01-01"),
+    pd.Timestamp("2023-12-31")
+)
+
+plt.savefig(
+    "images/01_weekly_cases_all_time.png",
+    dpi=600,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
 plt.show()
 
 ```
@@ -181,7 +254,7 @@ titles = {
     "humidity_avg": "Dengue Cases vs. Humidity"
 }
 
-fig, axes = plt.subplots(1, 3, figsize=(16, 5))
+fig, axes = plt.subplots(1, 3, figsize=(16, 4))
 
 for ax, var in zip(axes, climate_vars):
     sns.scatterplot(

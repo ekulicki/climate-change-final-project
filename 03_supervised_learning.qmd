@@ -449,7 +449,7 @@ comparison_df.sort_values(
 ```{python}
 
 
-plt.figure(figsize=(12, 6))
+plt.figure(figsize=(12, 4))
 
 sns.lineplot(
     data=test_results_df,
@@ -512,7 +512,7 @@ palette = {
     "8 Weeks": "#A8D5BA"
 }
 
-fig, ax = plt.subplots(figsize=(11, 5))
+fig, ax = plt.subplots(figsize=(11, 4))
 
 sns.barplot(
     data=plot_df,
@@ -564,12 +564,7 @@ plt.savefig(
     bbox_inches="tight",
     facecolor="white"
 )
-plt.savefig(
-    "images/model_performance_barplot.png",
-    dpi=300,
-    bbox_inches="tight",
-    facecolor="white"
-)
+
 plt.show()
 
 ```
