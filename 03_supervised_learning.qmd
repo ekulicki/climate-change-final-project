@@ -1,0 +1,805 @@
+---
+title: "Supervised Learning"
+format: 
+    html:
+        embed-resources: true
+jupyter: dengue
+---
+
+# Loading Data and Packages
+
+```{python}
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import tensorflow as tf
+
+full_df = pd.read_csv(
+    "data/full_df.csv",
+    parse_dates=["weekdate"]
+)
+
+full_df = full_df.sort_values("weekdate").reset_index(drop=True)
+
+
+```
+
+
+# Plot formatting
+
+```{python}
+plt.rcParams.update({
+    "font.family": "Times New Roman",
+    "font.size": 12,
+    "axes.titlesize": 16,
+    "axes.titleweight": "bold",
+    "axes.labelsize": 12,
+    "xtick.labelsize": 11,
+    "ytick.labelsize": 11,
+    "legend.fontsize": 11,
+    "legend.title_fontsize": 12
+})
+
+
+```
+
+# Set Up Hyperparameters
+```{python}
+
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from xgboost import XGBRegressor
+
+features = [
+    "temp_avg",
+    "temp_max",
+    "temp_min",
+    "precip_total",
+    "humidity_avg"
+]
+
+horizons = [1, 2, 4, 8]
+
+models = {
+    "Linear Regression": LinearRegression(),
+    "Random Forest": RandomForestRegressor(
+        n_estimators=200,
+        random_state=42,
+        n_jobs=-1
+    ),
+    "XGBoost": XGBRegressor(
+        n_estimators=200,
+        max_depth=3,
+        learning_rate=0.05,
+        objective="reg:squarederror",
+        random_state=42,
+        n_jobs=-1
+    )
+}
+
+```
+
+
+# Train Models: Linear Regression, Random Forest, XGBoost
+```{python}
+
+from sklearn.base import clone
+
+results = []
+trained_models = {}
+
+for horizon in horizons:
+
+    target = f"cases_{horizon}wk_later"
+
+    # Define chronological splits
+    # Exclude the final 'horizon' weeks of training so training targets don't extend into validation
+    train = full_df[
+    (full_df["year"] <= 2015) &
+    ~(
+        (full_df["year"] == 2015) &
+        (full_df["week"] > 52 - horizon)
+    )
+]   
+    val = full_df[
+        (full_df["year"] >= 2016) &
+        (full_df["year"] <= 2019) &
+        ~(
+            (full_df["year"] == 2019) &
+            (full_df["week"] > 52 - horizon)
+        )
+    ]
+
+    X_train = train[features]
+    y_train = train[target]
+
+    X_val = val[features]
+    y_val = val[target]
+
+    for name, model in models.items():
+
+        fitted_model = clone(model)
+        fitted_model.fit(X_train, y_train)
+        predictions = fitted_model.predict(X_val)
+
+        results.append({
+            "Model": name,
+            "Horizon": horizon,
+            "MAE": mean_absolute_error(y_val, predictions),
+            "RMSE": np.sqrt(mean_squared_error(y_val, predictions)),
+            "R2": r2_score(y_val, predictions)
+        })
+
+        trained_models[(name, horizon)] = fitted_model
+
+results_df = pd.DataFrame(results)
+results_df.round(3)
+
+```
+
+
+
+# Long Short-Term Memory (LSTM) Neural Network
+
+
+```{python}
+
+from sklearn.preprocessing import StandardScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Input, LSTM, Dense, Dropout
+from tensorflow.keras.callbacks import EarlyStopping
+
+sequence_length = 8
+
+scaler = StandardScaler()
+
+train_mask = full_df["year"] <= 2015
+
+scaler.fit(full_df.loc[train_mask, features])
+
+X_scaled = scaler.transform(full_df[features])
+
+def create_sequences(X, y, years, weeks, sequence_length):
+    sequences = []
+    targets = []
+    input_years = []
+    input_weeks = []
+
+    for i in range(sequence_length - 1, len(X)):
+        sequences.append(X[i-sequence_length+1:i+1])
+        targets.append(y[i])
+        input_years.append(years[i])
+        input_weeks.append(weeks[i])
+
+    return (
+        np.array(sequences),
+        np.array(targets),
+        np.array(input_years),
+        np.array(input_weeks)
+    )
+
+```
+
+# Train LSTM Model
+
+
+```{python}
+lstm_results = []
+lstm_models = {}
+
+tf.keras.utils.set_random_seed(42)
+
+for horizon in horizons:
+
+    target = f"cases_{horizon}wk_later"
+
+    X_seq, y_seq, years, weeks = create_sequences(
+        X_scaled,
+        full_df[target].to_numpy(),
+        full_df["year"].to_numpy(),
+        full_df["week"].to_numpy(),
+        sequence_length
+    )
+    train_mask = (
+        (years <= 2015) &
+        ~((years == 2015) & (weeks > 52 - horizon))
+    )
+    val_mask = (
+        (years >= 2016) &
+        (years <= 2019) &
+        ~((years == 2019) & (weeks > 52 - horizon))
+    )
+
+    X_train, y_train = X_seq[train_mask], y_seq[train_mask]
+    X_val, y_val = X_seq[val_mask], y_seq[val_mask]
+
+    model = Sequential([
+        Input(shape=(sequence_length, len(features))),
+        LSTM(16),
+        Dropout(0.2),
+        Dense(1)
+    ])
+
+    model.compile(
+        optimizer="adam",
+        loss="mse"
+    )
+
+    early_stop = EarlyStopping(
+        monitor="val_loss",
+        patience=10,
+        restore_best_weights=True
+    )
+
+    model.fit(
+        X_train,
+        y_train,
+        validation_data=(X_val, y_val),
+        epochs=100,
+        batch_size=32,
+        callbacks=[early_stop],
+        verbose=0
+    )
+
+    predictions = model(X_val, training=False).numpy().flatten()
+
+    lstm_results.append({
+        "Model": "LSTM",
+        "Horizon": horizon,
+        "MAE": mean_absolute_error(y_val, predictions),
+        "RMSE": np.sqrt(mean_squared_error(y_val, predictions)),
+        "R2": r2_score(y_val, predictions)
+    })
+
+    lstm_models[horizon] = model
+
+
+
+```
+
+
+# Comparing Against a Baseline
+
+```{python}
+# Baseline model = predict the training-period mean
+
+baseline_results = []
+
+for horizon in horizons:
+
+    target = f"cases_{horizon}wk_later"
+
+    train = full_df[
+        (full_df["year"] <= 2015) &
+        ~(
+            (full_df["year"] == 2015) &
+            (full_df["week"] > 52 - horizon)
+        )
+    ]
+
+    val = full_df[
+        (full_df["year"].between(2016, 2019)) &
+        ~(
+            (full_df["year"] == 2019) &
+            (full_df["week"] > 52 - horizon)
+        )
+    ]
+
+    baseline_prediction = train[target].mean()
+
+    predictions = np.full(len(val), baseline_prediction)
+
+    baseline_results.append({
+        "Model": "Baseline (Train Mean)",
+        "Horizon": horizon,
+        "MAE": mean_absolute_error(val[target], predictions),
+        "RMSE": np.sqrt(mean_squared_error(val[target], predictions)),
+        "R2": r2_score(val[target], predictions)
+    })
+
+baseline_results_df = pd.DataFrame(baseline_results)
+
+baseline_results_df.round(3)
+
+```
+
+# Model Comparison
+
+```{python}
+
+all_results = pd.concat(
+    [
+        results_df,
+        pd.DataFrame(lstm_results),
+        baseline_results_df
+    ],
+    ignore_index=True
+)
+
+all_results.sort_values(["Horizon", "RMSE"]).round(3)
+
+```
+
+
+# Save results
+
+```{python}
+
+all_results = all_results.sort_values(
+    ["Horizon", "RMSE"]
+).reset_index(drop=True)
+
+all_results.to_csv(
+    "data/validation_results.csv",
+    index=False
+)
+
+all_results.round(3)
+
+```
+
+
+# Final Test Set Evaluation
+
+```{python}
+
+
+test_results = []
+
+for horizon in horizons:
+
+    target = f"cases_{horizon}wk_later"
+
+    # Define test period
+    test = full_df[full_df["year"].between(2020, 2023)]
+
+    X_test = test[features]
+    y_test = test[target]
+
+    # Linear Regression, Random Forest, XGBoost
+    for name in models:
+
+        fitted_model = trained_models[(name, horizon)]
+        predictions = fitted_model.predict(X_test)
+
+        test_results.append({
+            "Model": name,
+            "Horizon": horizon,
+            "MAE": mean_absolute_error(y_test, predictions),
+            "RMSE": np.sqrt(mean_squared_error(y_test, predictions)),
+            "R2": r2_score(y_test, predictions)
+        })
+
+    # LSTM
+    X_seq, y_seq, years, weeks = create_sequences(
+        X_scaled,
+        full_df[target].to_numpy(),
+        full_df["year"].to_numpy(),
+        full_df["week"].to_numpy(),
+        sequence_length
+    )
+
+    test_mask = (years >= 2020) & (years <= 2023)
+
+    X_test_seq = X_seq[test_mask]
+    y_test_seq = y_seq[test_mask]
+
+    predictions = lstm_models[horizon](
+        X_test_seq, training=False
+    ).numpy().flatten()
+
+    test_results.append({
+        "Model": "LSTM",
+        "Horizon": horizon,
+        "MAE": mean_absolute_error(y_test_seq, predictions),
+        "RMSE": np.sqrt(mean_squared_error(y_test_seq, predictions)),
+        "R2": r2_score(y_test_seq, predictions)
+    })
+
+    # Baseline
+    train = full_df[
+        (full_df["year"] <= 2015) &
+        ~(
+            (full_df["year"] == 2015) &
+            (full_df["week"] > 52 - horizon)
+        )
+    ]
+
+    baseline_prediction = train[target].mean()
+    predictions = np.full(len(test), baseline_prediction)
+
+    test_results.append({
+        "Model": "Baseline (Train Mean)",
+        "Horizon": horizon,
+        "MAE": mean_absolute_error(y_test, predictions),
+        "RMSE": np.sqrt(mean_squared_error(y_test, predictions)),
+        "R2": r2_score(y_test, predictions)
+    })
+
+test_results_df = pd.DataFrame(test_results)
+
+test_results_df.sort_values(["Horizon", "RMSE"]).round(3)
+
+
+```
+
+
+```{python}
+
+
+comparison_df = all_results.merge(
+    test_results_df,
+    on=["Model", "Horizon"],
+    suffixes=("_val", "_test")
+)
+
+comparison_df.sort_values(
+    ["Horizon", "RMSE_test"]
+).round(3)
+
+
+```
+
+
+# Visualize test performance
+
+```{python}
+
+
+plt.figure(figsize=(12, 6))
+
+sns.lineplot(
+    data=test_results_df,
+    x="Horizon",
+    y="RMSE",
+    hue="Model",
+    marker="o"
+)
+
+plt.title("Test RMSE by Model and Forecast Horizon")
+plt.xlabel("Forecast Horizon (Weeks)")
+plt.ylabel("RMSE")
+plt.xticks(horizons)
+plt.legend(title="Model")
+plt.tight_layout()
+plt.savefig("images/test_rmse_comparison.png")
+plt.show()
+
+
+```
+
+# Save results
+
+```{python}
+
+
+test_results_df.to_csv(
+    "data/test_results.csv",
+    index=False
+)
+
+comparison_df.to_csv(
+    "data/model_comparison_results.csv",
+    index=False
+)
+
+```
+
+
+```{python}
+
+
+plot_df = test_results_df.copy()
+
+plot_df["Model"] = plot_df["Model"].replace({
+    "Baseline (Train Mean)": "Baseline (Training Set Mean)"
+})
+
+plot_df["Forecast Horizon"] = plot_df["Horizon"].map({
+    1: "1 Week",
+    2: "2 Weeks",
+    4: "4 Weeks",
+    8: "8 Weeks"
+})
+
+palette = {
+    "1 Week": "#17365D",
+    "2 Weeks": "#427AA1",
+    "4 Weeks": "#54A69B",
+    "8 Weeks": "#A8D5BA"
+}
+
+fig, ax = plt.subplots(figsize=(11, 5))
+
+sns.barplot(
+    data=plot_df,
+    x="Model",
+    y="RMSE",
+    hue="Forecast Horizon",
+    order=[
+        "Linear Regression",
+        "Random Forest",
+        "XGBoost",
+        "LSTM",
+        "Baseline (Training Set Mean)"
+    ],
+    hue_order=["1 Week", "2 Weeks", "4 Weeks", "8 Weeks"],
+    palette=palette,
+    saturation=1,
+    ax=ax
+)
+
+ax.set_title(
+    "Model Performance Across Forecast Horizons",
+    fontsize=15,
+    fontweight="bold",
+    pad=15
+)
+
+ax.set_xlabel("")
+ax.set_ylabel("Test RMSE (Cases)")
+
+ax.legend(
+    title="Forecast Horizon",
+    frameon=False,
+    loc="upper center",
+    bbox_to_anchor=(0.5, -0.12),
+    ncol=4
+)
+
+ax.grid(axis="y", alpha=0.15)
+ax.set_axisbelow(True)
+ax.tick_params(axis="both", length=0)
+
+sns.despine()
+
+plt.tight_layout()
+
+plt.savefig(
+    "images/model_performance_barplot.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+plt.savefig(
+    "images/model_performance_barplot.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+plt.show()
+
+```
+
+
+```{python}
+
+# Select forecast horizon
+horizon = 1
+target = f"cases_{horizon}wk_later"
+
+# Create sequences
+X_seq, y_seq, years, weeks = create_sequences(
+    X_scaled,
+    full_df[target].to_numpy(),
+    full_df["year"].to_numpy(),
+    full_df["week"].to_numpy(),
+    sequence_length
+)
+
+# Select test observations
+test_mask = (years >= 2020) & (years <= 2023)
+
+X_test_seq = X_seq[test_mask]
+y_test_seq = y_seq[test_mask]
+
+# Generate LSTM predictions
+predictions = lstm_models[horizon](
+    X_test_seq, training=False
+).numpy().flatten()
+
+# Align dates with the predicted outcome week
+target_dates = full_df["weekdate"] + pd.to_timedelta(
+    horizon * 7, unit="D"
+)
+
+test_dates = target_dates.iloc[
+    sequence_length - 1:
+].to_numpy()[test_mask]
+
+# Plot actual vs. predicted cases
+fig, ax = plt.subplots(figsize=(11, 4))
+
+ax.plot(
+    test_dates,
+    y_test_seq,
+    label="Actual Cases",
+    color="#17365D",
+    linewidth=1.8
+)
+
+ax.plot(
+    test_dates,
+    predictions,
+    label="Predicted Cases",
+    color="#54A69B",
+    linewidth=1.8,
+    linestyle="--"
+)
+
+ax.set_title(
+    "LSTM: Actual vs. Predicted Dengue Cases",
+    fontsize=15,
+    fontweight="bold"
+)
+
+ax.set_xlabel("Year")
+ax.set_ylabel("Weekly Dengue Cases")
+
+ax.legend(
+    title="1-Week Forecast",
+    frameon=False
+)
+
+ax.grid(axis="y", alpha=0.15)
+ax.set_axisbelow(True)
+
+sns.despine()
+plt.tight_layout()
+
+plt.savefig(
+    "images/lstm_actual_vs_predicted.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
+plt.show()
+
+
+```
+
+```{python}
+
+
+
+
+plt.rcParams["font.family"] = "Times New Roman"
+
+model_order = [
+    "Linear Regression",
+    "Random Forest",
+    "XGBoost",
+    "LSTM",
+    "Baseline (Train Mean)"
+]
+
+metrics = ["MAE", "RMSE", "R2"]
+horizons = [1, 2, 4, 8]
+
+# Restructure results
+table_df = test_results_df.pivot(
+    index="Model",
+    columns="Horizon",
+    values=metrics
+)
+
+table_df = table_df.reindex(
+    columns=pd.MultiIndex.from_tuples([
+        (metric, horizon)
+        for horizon in horizons
+        for metric in metrics
+    ])
+)
+
+table_df = table_df.reindex(model_order)
+
+# Rename baseline
+table_df = table_df.rename(index={
+    "Baseline (Train Mean)": "Baseline"
+})
+
+# Format values
+cell_text = [
+    [model] + [f"{value:.2f}" for value in row]
+    for model, row in table_df.iterrows()
+]
+
+fig, ax = plt.subplots(figsize=(11, 2.5))
+ax.axis("off")
+
+# Create table
+table = ax.table(
+    cellText=cell_text,
+    colLabels=["Model"] + ["MAE", "RMSE", "R²"] * 4,
+    cellLoc="center",
+    colWidths=[0.22] + [0.065] * 12,
+    bbox=[0, 0, 1, 0.85]
+)
+
+table.auto_set_font_size(True)
+# table.set_fontsize(13)
+
+# Format cells
+for (row, col), cell in table.get_celld().items():
+
+    cell.set_edgecolor("#AAB7C4")
+    cell.PAD = 0.03
+    cell.set_linewidth(0.5)
+
+    if row == 0:
+        cell.set_facecolor("#427AA1")
+        cell.set_text_props(
+            color="white",
+            weight="bold"
+        )
+
+    else:
+        cell.set_facecolor(
+            "#F3F6F9" if row % 2 == 0 else "white"
+        )
+
+        if col == 0:
+            cell.set_text_props(ha="left")
+
+# Highlight best result for each metric
+for col, (metric, horizon) in enumerate(table_df.columns):
+
+    if metric == "R2":
+        best_model = table_df.iloc[:, col].idxmax()
+    else:
+        best_model = table_df.iloc[:, col].idxmin()
+
+    row = table_df.index.get_loc(best_model) + 1
+
+    table[(row, col + 1)].set_facecolor("#D6E4EF")
+    table[(row, col + 1)].set_text_props(weight="bold")
+
+# Add grouped forecast horizon headers
+from matplotlib.patches import Rectangle
+
+ax.add_patch(Rectangle(
+    (0, 0.85), 0.22, 0.15,
+    facecolor="#17365D",
+    edgecolor="white",
+    transform=ax.transAxes
+))
+
+for i, horizon in enumerate(horizons):
+
+    x = 0.22 + i * 0.195
+
+    ax.add_patch(Rectangle(
+        (x, 0.85), 0.195, 0.15,
+        facecolor="#17365D",
+        edgecolor="white",
+        transform=ax.transAxes
+    ))
+
+    ax.text(
+        x + 0.195 / 2,
+        0.925,
+        f"{horizon}-Week Forecast",
+        ha="center",
+        va="center",
+        color="white",
+        fontweight="bold",
+        fontsize=12,
+        transform=ax.transAxes
+    )
+
+plt.savefig(
+    "images/full_model_comparison_table.png",
+    dpi=600,
+    bbox_inches="tight",
+    pad_inches=0,
+    facecolor="white"
+)
+
+plt.show()
+
+
+```

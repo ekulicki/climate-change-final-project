@@ -91,7 +91,7 @@ full_df.head()
 
 ```
 
-# Create lags, then remove 2024 data and check for remaining NA values
+# Create future prediction targets and remove 2024 data
 
 ```{python}
 
