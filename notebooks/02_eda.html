@@ -2246,7 +2246,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 
 <section id="loading-data-and-packages" class="level1">
 <h1>Loading Data and Packages</h1>
-<div id="d6745978" class="cell" data-execution_count="1">
+<div id="d6b51352" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
@@ -2257,7 +2257,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 </section>
 <section id="plot-formatting" class="level1">
 <h1>Plot formatting</h1>
-<div id="700e6529" class="cell" data-execution_count="2">
+<div id="e987fca6" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>plt.rcParams.update({</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;font.family&quot;</span>: <span class="st">&quot;Times New Roman&quot;</span>,</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;font.size&quot;</span>: <span class="dv">12</span>,</span>
@@ -2270,7 +2270,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;legend.title_fontsize&quot;</span>: <span class="dv">12</span></span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="20717c48" class="cell" data-execution_count="3">
+<div id="2662cb04" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Basic info</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>full_df.info()</span>
@@ -2298,7 +2298,7 @@ Data columns (total 13 columns):
 dtypes: float64(10), int64(2), str(1)
 memory usage: 200.8 KB</code></pre>
 </div>
-<div class="cell-output cell-output-display" data-execution_count="3">
+<div class="cell-output cell-output-display" data-execution_count="12">
 <div>
 
 
@@ -2396,7 +2396,7 @@ memory usage: 200.8 KB</code></pre>
 </section>
 <section id="lineplot-of-weekly-confirmed-dengue-cases-over-time-with-training-validation-and-test-periods-highlighted" class="level1">
 <h1>Lineplot of weekly confirmed dengue cases over time, with training, validation, and test periods highlighted</h1>
-<div id="3916a6cb" class="cell" data-execution_count="4">
+<div id="131de57d" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>full_df[<span class="st">&quot;weekdate&quot;</span>] <span class="op">=</span> pd.to_datetime(full_df[<span class="st">&quot;weekdate&quot;</span>])</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Cases per year</span></span>
@@ -2499,7 +2499,7 @@ memory usage: 200.8 KB</code></pre>
 </section>
 <section id="bar-graph-of-annual-confirmed-dengue-cases" class="level1">
 <h1>Bar graph of annual confirmed dengue cases</h1>
-<div id="8280eba3" class="cell" data-execution_count="5">
+<div id="423e3605" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>annual_cases <span class="op">=</span> (</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    full_df.groupby(<span class="st">&quot;year&quot;</span>)[<span class="st">&quot;conf_cases&quot;</span>]</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">sum</span>()</span>
@@ -2533,7 +2533,7 @@ memory usage: 200.8 KB</code></pre>
 </section>
 <section id="seasonal-trends" class="level1">
 <h1>Seasonal trends</h1>
-<div id="5884ed37" class="cell" data-execution_count="6">
+<div id="e9ce5bee" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>weekly_avg <span class="op">=</span> (</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    full_df.groupby(<span class="st">&quot;week&quot;</span>)[<span class="st">&quot;conf_cases&quot;</span>]</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    .mean()</span>
@@ -2565,7 +2565,7 @@ memory usage: 200.8 KB</code></pre>
 </section>
 <section id="climate-patterns" class="level1">
 <h1>Climate Patterns</h1>
-<div id="fe720fad" class="cell" data-execution_count="7">
+<div id="0294b6b2" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">12</span>))</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>sns.lineplot(</span>
@@ -2609,7 +2609,7 @@ memory usage: 200.8 KB</code></pre>
 </section>
 <section id="climate-variables-vs.-confirmed-dengue-cases" class="level1">
 <h1>Climate variables vs. confirmed dengue cases</h1>
-<div id="a72b4e63" class="cell" data-execution_count="8">
+<div id="2cb1a0d0" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>climate_vars <span class="op">=</span> {</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;temp_avg&quot;</span>: <span class="st">&quot;Average Temperature (°C)&quot;</span>,</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;precip_total&quot;</span>: <span class="st">&quot;Total Precipitation (mm)&quot;</span>,</span>
@@ -2651,7 +2651,7 @@ memory usage: 200.8 KB</code></pre>
 </section>
 <section id="correlation-heatmap-climate-variables-and-confirmed-dengue-cases" class="level1">
 <h1>Correlation heatmap: climate variables and confirmed dengue cases</h1>
-<div id="6e034f54" class="cell" data-execution_count="9">
+<div id="246216eb" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Heatmap</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> [</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;conf_cases&quot;</span>,</span>
