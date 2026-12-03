@@ -20,7 +20,7 @@ from sklearn.metrics import silhouette_score
 from sklearn.decomposition import PCA
 
 full_df = pd.read_csv(
-    "data/full_df.csv",
+    "../data/full_df.csv",
     parse_dates=["weekdate"]
 )
 
@@ -82,7 +82,7 @@ axes[1].set_ylabel("Silhouette Score")
 axes[1].set_title("Silhouette Analysis")
 
 plt.tight_layout()
-plt.savefig("images/kmeans_elbow_silhouette.png")
+plt.savefig("../images/kmeans_elbow_silhouette.png")
 plt.show()
 
 
@@ -152,13 +152,12 @@ plt.xlabel("Principal Component 1")
 plt.ylabel("Principal Component 2")
 plt.legend(title="Cluster")
 
-plt.savefig("images/pca_clusters.png")
+plt.savefig("../images/pca_clusters.png")
 plt.show()
 
 ```
 
 ## PCA Visualization of Dengue Incidence
-
 
 ```{python}
 
@@ -184,7 +183,7 @@ plt.xlabel("Principal Component 1")
 plt.ylabel("Principal Component 2")
 plt.legend(title="Weekly Cases")
 
-plt.savefig("images/pca_dengue_incidence.png")
+plt.savefig("../images/pca_dengue_incidence.png")
 plt.show()
 
 ```
@@ -273,7 +272,7 @@ fig.subplots_adjust(
 )
 
 plt.savefig(
-    "images/pca_loadings_table.png",
+    "../images/pca_loadings_table.png",
     dpi=600,
     bbox_inches="tight",
     pad_inches=0,

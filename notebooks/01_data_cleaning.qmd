@@ -11,12 +11,10 @@ jupyter: dengue
 
 ```{python}
 
-# Climate data
-
 import pandas as pd
 import numpy as np
-climate_df = pd.read_csv("data/POWER_climate_data_Puerto_Rico_1986_2024.csv")
-disease_df = pd.read_csv("data/weekly_data_dengue_epidemic_alert_thresholds_1986_June2024.csv")
+climate_df = pd.read_csv("../data/POWER_climate_data_Puerto_Rico_1986_2024.csv")
+disease_df = pd.read_csv("../data/weekly_data_dengue_epidemic_alert_thresholds_1986_June2024.csv")
 
 
 climate_df.head()
@@ -28,20 +26,18 @@ disease_df.head()
 # Cleaning
 
 ```{python}
-# Convert climate YEAR and DOY into dates
+
 climate_df["date"] = (
     pd.to_datetime(climate_df["YEAR"].astype(str) + "-01-01")
     + pd.to_timedelta(climate_df["DOY"] - 1, unit="D")
 )
 
-# Convert dengue dates
 disease_df["weekdate"] = pd.to_datetime(disease_df["weekdate"])
 
-# Sort both datasets
 climate_df = climate_df.sort_values("date")
 disease_df = disease_df.sort_values("weekdate")
 
-# Replace NASA missing values
+# Handle NASA missing values
 cols = ["T2M", "T2M_MAX", "T2M_MIN", "PRECTOTCORR", "RH2M"]
 
 climate_df[cols] = climate_df[cols].replace(-999, np.nan)
@@ -77,6 +73,7 @@ climate_weekly.head()
 # Merge datasets
 
 ```{python}
+
 full_df = disease_df.merge(
     climate_weekly,
     on="weekdate",
@@ -123,7 +120,7 @@ print(full_df.tail(10))
 # Save df as CSV to data/ folder
 
 ```{python}
-full_df.to_csv("data/full_df.csv", index=False)
+full_df.to_csv("../data/full_df.csv", index=False)
 
 ```
 

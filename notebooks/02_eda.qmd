@@ -1,5 +1,5 @@
 ---
-title: "EDA"
+title: "Exploratory Data Analysis"
 format: 
     html:
         embed-resources: true
@@ -15,8 +15,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-# Load the cleaned dataset
-full_df = pd.read_csv("data/full_df.csv")
+full_df = pd.read_csv("../data/full_df.csv")
 
 ```
 
@@ -36,7 +35,6 @@ plt.rcParams.update({
     "legend.title_fontsize": 12
 })
 
-
 ```
 
 
@@ -51,7 +49,12 @@ full_df[["conf_cases", "temp_avg", "temp_max", "temp_min", "precip_total", "humi
 
 ``` 
 
+
+# Lineplot of weekly confirmed dengue cases over time, with training, validation, and test periods highlighted
+
 ```{python}
+
+full_df["weekdate"] = pd.to_datetime(full_df["weekdate"])
 
 # Cases per year
 plt.rcParams["font.family"] = "Times New Roman"
@@ -108,8 +111,6 @@ ax.set_ylim(top=600)
 plt.tight_layout()
 
 
-
-
 ax.axvspan(
     pd.Timestamp("1986-01-01"),
     pd.Timestamp("2016-01-01"),
@@ -137,7 +138,7 @@ ax.set_xlim(
 )
 
 plt.savefig(
-    "images/01_weekly_cases_all_time.png",
+    "../images/weekly_cases_all_time.png",
     dpi=600,
     bbox_inches="tight",
     facecolor="white"
@@ -147,7 +148,7 @@ plt.show()
 
 ```
 
-
+# Bar graph of annual confirmed dengue cases
 ```{python}
 
 annual_cases = (
@@ -170,16 +171,16 @@ plt.xlabel("Year")
 plt.ylabel("Total Confirmed Cases")
 plt.xticks(rotation=90)
 plt.tight_layout()
-plt.savefig("images/02_annual_cases_bar_graph.png")
+plt.savefig("../images/annual_cases_bar_graph.png")
 plt.show()
 
 
 ```
 
 
+# Seasonal trends
 ```{python}
 
-# Seasonal trends
 
 weekly_avg = (
     full_df.groupby("week")["conf_cases"]
@@ -199,10 +200,13 @@ plt.title("Average Weekly Dengue Cases by Week of Year")
 plt.xlabel("Week of Year")
 plt.ylabel("Average Confirmed Cases")
 plt.tight_layout()
-plt.savefig("images/03_weekly_avg_cases.png")
+plt.savefig("../images/weekly_avg_cases.png")
 plt.show()
 
 ```
+
+
+# Climate Patterns
 
 ```{python}
 fig, axes = plt.subplots(3, 1, figsize=(14, 12))
@@ -235,12 +239,12 @@ axes[2].set_title("Weekly Average Relative Humidity")
 axes[2].set_ylabel("Relative Humidity (%)")
 
 plt.tight_layout()
-plt.savefig("images/04_weekly_climate_vars.png")
+plt.savefig("../images/weekly_climate_vars.png")
 plt.show()
 
 ```
 
-
+# Climate variables vs. confirmed dengue cases
 ```{python}
 climate_vars = {
     "temp_avg": "Average Temperature (°C)",
@@ -270,11 +274,12 @@ for ax, var in zip(axes, climate_vars):
     ax.set_ylabel("Confirmed Dengue Cases", fontsize=11)
 
 plt.tight_layout()
-plt.savefig("images/05_cases_vs_climate_vars.png", dpi=300)
+plt.savefig("../images/cases_vs_climate_vars.png", dpi=300)
 plt.show()
 
 ```
 
+# Correlation heatmap: climate variables and confirmed dengue cases
 ```{python}
 
 # Heatmap
@@ -301,7 +306,7 @@ sns.heatmap(
 
 plt.title("Correlation Between Climate Variables and Dengue Cases")
 plt.tight_layout()
-plt.savefig("images/06_heatmap_cases_climate.png")
+plt.savefig("../images/heatmap_cases_climate.png")
 plt.show()
 
 

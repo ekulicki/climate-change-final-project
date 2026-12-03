@@ -1,6 +1,6 @@
 
 
-# Info from the NASA POWER Data Source:
+# Information From The NASA POWER Data Source:
 
 NASA/POWER Source Native Resolution Daily Data 
 

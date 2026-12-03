@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Supervised Learning</title>
+<title>Data Cleaning</title>
 <style>
 
 span.smallcaps{font-variant: small-caps;}
@@ -2227,7 +2227,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Supervised Learning</h1>
+<h1 class="title">Data Cleaning</h1>
 </div>
 
 
@@ -2244,114 +2244,197 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 </header>
 
 
-<section id="loading-data-and-packages" class="level1">
-<h1>Loading Data and Packages</h1>
-<div id="f5b6cdd0" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tensorflow <span class="im">as</span> tf</span>
+<section id="loading-the-datasets" class="level1">
+<h1>Loading the Datasets</h1>
+<div id="031ced19" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>climate_df <span class="op">=</span> pd.read_csv(<span class="st">&quot;../data/POWER_climate_data_Puerto_Rico_1986_2024.csv&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>disease_df <span class="op">=</span> pd.read_csv(<span class="st">&quot;../data/weekly_data_dengue_epidemic_alert_thresholds_1986_June2024.csv&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>full_df <span class="op">=</span> pd.read_csv(</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;data/full_df.csv&quot;</span>,</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    parse_dates<span class="op">=</span>[<span class="st">&quot;weekdate&quot;</span>]</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>full_df <span class="op">=</span> full_df.sort_values(<span class="st">&quot;weekdate&quot;</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>climate_df.head()</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>disease_df.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">conf_cases</th>
+<th data-quarto-table-cell-role="th">weekdate</th>
+<th data-quarto-table-cell-role="th">week</th>
+<th data-quarto-table-cell-role="th">year</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>0.0</td>
+<td>1986-01-01</td>
+<td>1</td>
+<td>1986</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>1.0</td>
+<td>1986-01-08</td>
+<td>2</td>
+<td>1986</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>1.0</td>
+<td>1986-01-15</td>
+<td>3</td>
+<td>1986</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>0.0</td>
+<td>1986-01-22</td>
+<td>4</td>
+<td>1986</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>0.0</td>
+<td>1986-01-29</td>
+<td>5</td>
+<td>1986</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
 </div>
 </section>
-<section id="set-up-hyperparameters" class="level1">
-<h1>Set Up Hyperparameters</h1>
-<div id="b7b5ef3d" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LinearRegression</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestRegressor</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> mean_absolute_error, mean_squared_error, r2_score</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> xgboost <span class="im">import</span> XGBRegressor</span>
+<section id="cleaning" class="level1">
+<h1>Cleaning</h1>
+<div id="d03cbd75" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>climate_df[<span class="st">&quot;date&quot;</span>] <span class="op">=</span> (</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    pd.to_datetime(climate_df[<span class="st">&quot;YEAR&quot;</span>].astype(<span class="bu">str</span>) <span class="op">+</span> <span class="st">&quot;-01-01&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">+</span> pd.to_timedelta(climate_df[<span class="st">&quot;DOY&quot;</span>] <span class="op">-</span> <span class="dv">1</span>, unit<span class="op">=</span><span class="st">&quot;D&quot;</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> [</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;temp_avg&quot;</span>,</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;temp_max&quot;</span>,</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;temp_min&quot;</span>,</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;precip_total&quot;</span>,</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;humidity_avg&quot;</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>disease_df[<span class="st">&quot;weekdate&quot;</span>] <span class="op">=</span> pd.to_datetime(disease_df[<span class="st">&quot;weekdate&quot;</span>])</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>climate_df <span class="op">=</span> climate_df.sort_values(<span class="st">&quot;date&quot;</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>disease_df <span class="op">=</span> disease_df.sort_values(<span class="st">&quot;weekdate&quot;</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Handle NASA missing values</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> [<span class="st">&quot;T2M&quot;</span>, <span class="st">&quot;T2M_MAX&quot;</span>, <span class="st">&quot;T2M_MIN&quot;</span>, <span class="st">&quot;PRECTOTCORR&quot;</span>, <span class="st">&quot;RH2M&quot;</span>]</span>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>horizons <span class="op">=</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>]</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>climate_df[cols] <span class="op">=</span> climate_df[cols].replace(<span class="op">-</span><span class="dv">999</span>, np.nan)</span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>models <span class="op">=</span> {</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Linear Regression&quot;</span>: LinearRegression(),</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Random Forest&quot;</span>: RandomForestRegressor(</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        n_estimators<span class="op">=</span><span class="dv">200</span>,</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        random_state<span class="op">=</span><span class="dv">42</span>,</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        n_jobs<span class="op">=-</span><span class="dv">1</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;XGBoost&quot;</span>: XGBRegressor(</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        n_estimators<span class="op">=</span><span class="dv">200</span>,</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>        max_depth<span class="op">=</span><span class="dv">3</span>,</span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>        learning_rate<span class="op">=</span><span class="fl">0.05</span>,</span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>        objective<span class="op">=</span><span class="st">&quot;reg:squarederror&quot;</span>,</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>        random_state<span class="op">=</span><span class="dv">42</span>,</span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>        n_jobs<span class="op">=-</span><span class="dv">1</span></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>climate_aligned <span class="op">=</span> pd.merge_asof(</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    climate_df,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    disease_df[[<span class="st">&quot;weekdate&quot;</span>]],</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    left_on<span class="op">=</span><span class="st">&quot;date&quot;</span>,</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    right_on<span class="op">=</span><span class="st">&quot;weekdate&quot;</span>,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    direction<span class="op">=</span><span class="st">&quot;backward&quot;</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>climate_weekly <span class="op">=</span> (</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    climate_aligned</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    .groupby(<span class="st">&quot;weekdate&quot;</span>)</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    .agg(</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>        temp_avg<span class="op">=</span>(<span class="st">&quot;T2M&quot;</span>, <span class="st">&quot;mean&quot;</span>),</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>        temp_max<span class="op">=</span>(<span class="st">&quot;T2M_MAX&quot;</span>, <span class="st">&quot;max&quot;</span>),</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>        temp_min<span class="op">=</span>(<span class="st">&quot;T2M_MIN&quot;</span>, <span class="st">&quot;min&quot;</span>),</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>        precip_total<span class="op">=</span>(<span class="st">&quot;PRECTOTCORR&quot;</span>, <span class="kw">lambda</span> x: x.<span class="bu">sum</span>(min_count<span class="op">=</span><span class="dv">1</span>)),</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>        humidity_avg<span class="op">=</span>(<span class="st">&quot;RH2M&quot;</span>, <span class="st">&quot;mean&quot;</span>)</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    .reset_index()</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>climate_weekly.isna().<span class="bu">sum</span>()</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>climate_weekly.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">weekdate</th>
+<th data-quarto-table-cell-role="th">temp_avg</th>
+<th data-quarto-table-cell-role="th">temp_max</th>
+<th data-quarto-table-cell-role="th">temp_min</th>
+<th data-quarto-table-cell-role="th">precip_total</th>
+<th data-quarto-table-cell-role="th">humidity_avg</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>1986-01-01</td>
+<td>23.562857</td>
+<td>26.94</td>
+<td>21.56</td>
+<td>7.20</td>
+<td>80.501429</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>1986-01-08</td>
+<td>23.475714</td>
+<td>26.62</td>
+<td>21.20</td>
+<td>20.76</td>
+<td>80.862857</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>1986-01-15</td>
+<td>23.344286</td>
+<td>26.51</td>
+<td>20.92</td>
+<td>13.56</td>
+<td>79.211429</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>1986-01-22</td>
+<td>23.412857</td>
+<td>26.94</td>
+<td>20.38</td>
+<td>3.89</td>
+<td>75.744286</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>1986-01-29</td>
+<td>23.582857</td>
+<td>26.98</td>
+<td>20.97</td>
+<td>17.55</td>
+<td>77.205714</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
 </div>
 </section>
-<section id="train-models-linear-regression-random-forest-xgboost" class="level1">
-<h1>Train Models: Linear Regression, Random Forest, XGBoost</h1>
-<div id="7c667b0d" class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.base <span class="im">import</span> clone</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> []</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>trained_models <span class="op">=</span> {}</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> horizon <span class="kw">in</span> horizons:</span>
+<section id="merge-datasets" class="level1">
+<h1>Merge datasets</h1>
+<div id="4d348093" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>full_df <span class="op">=</span> disease_df.merge(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    climate_weekly,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    on<span class="op">=</span><span class="st">&quot;weekdate&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    how<span class="op">=</span><span class="st">&quot;left&quot;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    validate<span class="op">=</span><span class="st">&quot;one_to_one&quot;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    target <span class="op">=</span> <span class="ss">f&quot;cases_</span><span class="sc">{</span>horizon<span class="sc">}</span><span class="ss">wk_later&quot;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>full_df <span class="op">=</span> full_df.sort_values(<span class="st">&quot;weekdate&quot;</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Define chronological splits</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Exclude the final &#39;horizon&#39; weeks of training</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># so training targets don&#39;t extend into validation</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    train <span class="op">=</span> full_df[</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    (full_df[<span class="st">&quot;year&quot;</span>] <span class="op">&lt;=</span> <span class="dv">2015</span>) <span class="op">&amp;</span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>(</span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        (full_df[<span class="st">&quot;year&quot;</span>] <span class="op">==</span> <span class="dv">2015</span>) <span class="op">&amp;</span></span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        (full_df[<span class="st">&quot;week&quot;</span>] <span class="op">&gt;</span> <span class="dv">52</span> <span class="op">-</span> horizon)</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>]   </span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    val <span class="op">=</span> full_df[</span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>        (full_df[<span class="st">&quot;year&quot;</span>] <span class="op">&gt;=</span> <span class="dv">2016</span>) <span class="op">&amp;</span></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>        (full_df[<span class="st">&quot;year&quot;</span>] <span class="op">&lt;=</span> <span class="dv">2019</span>) <span class="op">&amp;</span></span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>        <span class="op">~</span>(</span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>            (full_df[<span class="st">&quot;year&quot;</span>] <span class="op">==</span> <span class="dv">2019</span>) <span class="op">&amp;</span></span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>            (full_df[<span class="st">&quot;week&quot;</span>] <span class="op">&gt;</span> <span class="dv">52</span> <span class="op">-</span> horizon)</span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    ]</span>
-<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    X_train <span class="op">=</span> train[features]</span>
-<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    y_train <span class="op">=</span> train[target]</span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    X_val <span class="op">=</span> val[features]</span>
-<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    y_val <span class="op">=</span> val[target]</span>
-<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name, model <span class="kw">in</span> models.items():</span>
-<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>        fitted_model <span class="op">=</span> clone(model)</span>
-<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>        fitted_model.fit(X_train, y_train)</span>
-<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>        predictions <span class="op">=</span> fitted_model.predict(X_val)</span>
-<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>        results.append({</span>
-<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;Model&quot;</span>: name,</span>
-<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;Horizon&quot;</span>: horizon,</span>
-<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;MAE&quot;</span>: mean_absolute_error(y_val, predictions),</span>
-<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;RMSE&quot;</span>: np.sqrt(mean_squared_error(y_val, predictions)),</span>
-<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;R2&quot;</span>: r2_score(y_val, predictions)</span>
-<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>        })</span>
-<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>        trained_models[(name, horizon)] <span class="op">=</span> fitted_model</span>
-<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>results_df <span class="op">=</span> pd.DataFrame(results)</span>
-<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>results_df.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>full_df.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="3">
 <div>
 
@@ -2360,109 +2443,77 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">Model</th>
-<th data-quarto-table-cell-role="th">Horizon</th>
-<th data-quarto-table-cell-role="th">MAE</th>
-<th data-quarto-table-cell-role="th">RMSE</th>
-<th data-quarto-table-cell-role="th">R2</th>
+<th data-quarto-table-cell-role="th">conf_cases</th>
+<th data-quarto-table-cell-role="th">weekdate</th>
+<th data-quarto-table-cell-role="th">week</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">temp_avg</th>
+<th data-quarto-table-cell-role="th">temp_max</th>
+<th data-quarto-table-cell-role="th">temp_min</th>
+<th data-quarto-table-cell-role="th">precip_total</th>
+<th data-quarto-table-cell-role="th">humidity_avg</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">0</th>
-<td>Linear Regression</td>
+<td>0.0</td>
+<td>1986-01-01</td>
 <td>1</td>
-<td>52.325</td>
-<td>55.903</td>
-<td>-73.236</td>
+<td>1986</td>
+<td>23.562857</td>
+<td>26.94</td>
+<td>21.56</td>
+<td>7.20</td>
+<td>80.501429</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">1</th>
-<td>Random Forest</td>
-<td>1</td>
-<td>58.203</td>
-<td>73.560</td>
-<td>-127.539</td>
+<td>1.0</td>
+<td>1986-01-08</td>
+<td>2</td>
+<td>1986</td>
+<td>23.475714</td>
+<td>26.62</td>
+<td>21.20</td>
+<td>20.76</td>
+<td>80.862857</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">2</th>
-<td>XGBoost</td>
-<td>1</td>
-<td>55.150</td>
-<td>72.485</td>
-<td>-123.810</td>
+<td>1.0</td>
+<td>1986-01-15</td>
+<td>3</td>
+<td>1986</td>
+<td>23.344286</td>
+<td>26.51</td>
+<td>20.92</td>
+<td>13.56</td>
+<td>79.211429</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">3</th>
-<td>Linear Regression</td>
-<td>2</td>
-<td>53.096</td>
-<td>57.136</td>
-<td>-76.233</td>
+<td>0.0</td>
+<td>1986-01-22</td>
+<td>4</td>
+<td>1986</td>
+<td>23.412857</td>
+<td>26.94</td>
+<td>20.38</td>
+<td>3.89</td>
+<td>75.744286</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">4</th>
-<td>Random Forest</td>
-<td>2</td>
-<td>57.319</td>
-<td>70.559</td>
-<td>-116.786</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">5</th>
-<td>XGBoost</td>
-<td>2</td>
-<td>54.697</td>
-<td>68.632</td>
-<td>-110.442</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">6</th>
-<td>Linear Regression</td>
-<td>4</td>
-<td>55.031</td>
-<td>60.101</td>
-<td>-84.216</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">7</th>
-<td>Random Forest</td>
-<td>4</td>
-<td>57.284</td>
-<td>69.999</td>
-<td>-114.596</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">8</th>
-<td>XGBoost</td>
-<td>4</td>
-<td>54.546</td>
-<td>66.753</td>
-<td>-104.123</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">9</th>
-<td>Linear Regression</td>
-<td>8</td>
-<td>60.044</td>
-<td>66.274</td>
-<td>-128.095</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">10</th>
-<td>Random Forest</td>
-<td>8</td>
-<td>60.904</td>
-<td>73.163</td>
-<td>-156.329</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">11</th>
-<td>XGBoost</td>
-<td>8</td>
-<td>59.105</td>
-<td>73.090</td>
-<td>-156.017</td>
+<td>0.0</td>
+<td>1986-01-29</td>
+<td>5</td>
+<td>1986</td>
+<td>23.582857</td>
+<td>26.98</td>
+<td>20.97</td>
+<td>17.55</td>
+<td>77.205714</td>
 </tr>
 </tbody>
 </table>
@@ -2471,158 +2522,18 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 </div>
 </div>
 </section>
-<section id="long-short-term-memory-lstm-neural-network" class="level1">
-<h1>Long Short-Term Memory (LSTM) Neural Network</h1>
-<div id="fa485911" class="cell" data-execution_count="4">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> tensorflow.keras.models <span class="im">import</span> Sequential</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> tensorflow.keras.layers <span class="im">import</span> Input, LSTM, Dense, Dropout</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> tensorflow.keras.callbacks <span class="im">import</span> EarlyStopping</span>
+<section id="create-future-prediction-targets-and-remove-2024-data" class="level1">
+<h1>Create future prediction targets and remove 2024 data</h1>
+<div id="39142222" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> lag <span class="kw">in</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>]:</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    full_df[<span class="ss">f&quot;cases_</span><span class="sc">{</span>lag<span class="sc">}</span><span class="ss">wk_later&quot;</span>] <span class="op">=</span> full_df[<span class="st">&quot;conf_cases&quot;</span>].shift(<span class="op">-</span>lag)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>full_df <span class="op">=</span> full_df[full_df[<span class="st">&quot;year&quot;</span>] <span class="op">&lt;</span> <span class="dv">2024</span>].reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>sequence_length <span class="op">=</span> <span class="dv">8</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>full_df.isna().<span class="bu">sum</span>()</span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>scaler <span class="op">=</span> StandardScaler()</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>train_mask <span class="op">=</span> full_df[<span class="st">&quot;year&quot;</span>] <span class="op">&lt;=</span> <span class="dv">2015</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>scaler.fit(full_df.loc[train_mask, features])</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>X_scaled <span class="op">=</span> scaler.transform(full_df[features])</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> create_sequences(X, y, years, weeks, sequence_length):</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    sequences <span class="op">=</span> []</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    targets <span class="op">=</span> []</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    input_years <span class="op">=</span> []</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    input_weeks <span class="op">=</span> []</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(sequence_length <span class="op">-</span> <span class="dv">1</span>, <span class="bu">len</span>(X)):</span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>        sequences.append(X[i<span class="op">-</span>sequence_length<span class="op">+</span><span class="dv">1</span>:i<span class="op">+</span><span class="dv">1</span>])</span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>        targets.append(y[i])</span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>        input_years.append(years[i])</span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>        input_weeks.append(weeks[i])</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (</span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>        np.array(sequences),</span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>        np.array(targets),</span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>        np.array(input_years),</span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>        np.array(input_weeks)</span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="train-lstm-model" class="level1">
-<h1>Train LSTM Model</h1>
-<div id="3457e2f8" class="cell" data-execution_count="5">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>lstm_results <span class="op">=</span> []</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>lstm_models <span class="op">=</span> {}</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> horizon <span class="kw">in</span> horizons:</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    target <span class="op">=</span> <span class="ss">f&quot;cases_</span><span class="sc">{</span>horizon<span class="sc">}</span><span class="ss">wk_later&quot;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    X_seq, y_seq, years, weeks <span class="op">=</span> create_sequences(</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        X_scaled,</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        full_df[target].to_numpy(),</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        full_df[<span class="st">&quot;year&quot;</span>].to_numpy(),</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        full_df[<span class="st">&quot;week&quot;</span>].to_numpy(),</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        sequence_length</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    train_mask <span class="op">=</span> (</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>        (years <span class="op">&lt;=</span> <span class="dv">2015</span>) <span class="op">&amp;</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        <span class="op">~</span>((years <span class="op">==</span> <span class="dv">2015</span>) <span class="op">&amp;</span> (weeks <span class="op">&gt;</span> <span class="dv">52</span> <span class="op">-</span> horizon))</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    val_mask <span class="op">=</span> (</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        (years <span class="op">&gt;=</span> <span class="dv">2016</span>) <span class="op">&amp;</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>        (years <span class="op">&lt;=</span> <span class="dv">2019</span>) <span class="op">&amp;</span></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        <span class="op">~</span>((years <span class="op">==</span> <span class="dv">2019</span>) <span class="op">&amp;</span> (weeks <span class="op">&gt;</span> <span class="dv">52</span> <span class="op">-</span> horizon))</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    X_train, y_train <span class="op">=</span> X_seq[train_mask], y_seq[train_mask]</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    X_val, y_val <span class="op">=</span> X_seq[val_mask], y_seq[val_mask]</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> Sequential([</span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>        Input(shape<span class="op">=</span>(sequence_length, <span class="bu">len</span>(features))),</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>        LSTM(<span class="dv">16</span>),</span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>        Dropout(<span class="fl">0.2</span>),</span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>        Dense(<span class="dv">1</span>)</span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    ])</span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    model.<span class="bu">compile</span>(</span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>        optimizer<span class="op">=</span><span class="st">&quot;adam&quot;</span>,</span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>        loss<span class="op">=</span><span class="st">&quot;mse&quot;</span></span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>    early_stop <span class="op">=</span> EarlyStopping(</span>
-<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>        monitor<span class="op">=</span><span class="st">&quot;val_loss&quot;</span>,</span>
-<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>        patience<span class="op">=</span><span class="dv">10</span>,</span>
-<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>        restore_best_weights<span class="op">=</span><span class="va">True</span></span>
-<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>    model.fit(</span>
-<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>        X_train,</span>
-<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>        y_train,</span>
-<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>        validation_data<span class="op">=</span>(X_val, y_val),</span>
-<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>        epochs<span class="op">=</span><span class="dv">100</span>,</span>
-<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>        batch_size<span class="op">=</span><span class="dv">32</span>,</span>
-<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>        callbacks<span class="op">=</span>[early_stop],</span>
-<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>        verbose<span class="op">=</span><span class="dv">0</span></span>
-<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>    predictions <span class="op">=</span> model(X_val, training<span class="op">=</span><span class="va">False</span>).numpy().flatten()</span>
-<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    lstm_results.append({</span>
-<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Model&quot;</span>: <span class="st">&quot;LSTM&quot;</span>,</span>
-<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Horizon&quot;</span>: horizon,</span>
-<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;MAE&quot;</span>: mean_absolute_error(y_val, predictions),</span>
-<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;RMSE&quot;</span>: np.sqrt(mean_squared_error(y_val, predictions)),</span>
-<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;R2&quot;</span>: r2_score(y_val, predictions)</span>
-<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>    })</span>
-<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>    lstm_models[horizon] <span class="op">=</span> model</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="comparing-against-a-baseline" class="level1">
-<h1>Comparing Against a Baseline</h1>
-<div id="8cd11690" class="cell" data-execution_count="6">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Baseline model = predict the training-period mean</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>baseline_results <span class="op">=</span> []</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> horizon <span class="kw">in</span> horizons:</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    target <span class="op">=</span> <span class="ss">f&quot;cases_</span><span class="sc">{</span>horizon<span class="sc">}</span><span class="ss">wk_later&quot;</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    train <span class="op">=</span> full_df[</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        (full_df[<span class="st">&quot;year&quot;</span>] <span class="op">&lt;=</span> <span class="dv">2015</span>) <span class="op">&amp;</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">~</span>(</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>            (full_df[<span class="st">&quot;year&quot;</span>] <span class="op">==</span> <span class="dv">2015</span>) <span class="op">&amp;</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>            (full_df[<span class="st">&quot;week&quot;</span>] <span class="op">&gt;</span> <span class="dv">52</span> <span class="op">-</span> horizon)</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    ]</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    val <span class="op">=</span> full_df[</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>        (full_df[<span class="st">&quot;year&quot;</span>].between(<span class="dv">2016</span>, <span class="dv">2019</span>)) <span class="op">&amp;</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>        <span class="op">~</span>(</span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>            (full_df[<span class="st">&quot;year&quot;</span>] <span class="op">==</span> <span class="dv">2019</span>) <span class="op">&amp;</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>            (full_df[<span class="st">&quot;week&quot;</span>] <span class="op">&gt;</span> <span class="dv">52</span> <span class="op">-</span> horizon)</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    ]</span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    baseline_prediction <span class="op">=</span> train[target].mean()</span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    predictions <span class="op">=</span> np.full(<span class="bu">len</span>(val), baseline_prediction)</span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    baseline_results.append({</span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Model&quot;</span>: <span class="st">&quot;Baseline (Train Mean)&quot;</span>,</span>
-<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Horizon&quot;</span>: horizon,</span>
-<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;MAE&quot;</span>: mean_absolute_error(val[target], predictions),</span>
-<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;RMSE&quot;</span>: np.sqrt(mean_squared_error(val[target], predictions)),</span>
-<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;R2&quot;</span>: r2_score(val[target], predictions)</span>
-<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>    })</span>
-<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>baseline_results_df <span class="op">=</span> pd.DataFrame(baseline_results)</span>
-<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>baseline_results_df.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="6">
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>full_df.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="4">
 <div>
 
 
@@ -2630,247 +2541,173 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">Model</th>
-<th data-quarto-table-cell-role="th">Horizon</th>
-<th data-quarto-table-cell-role="th">MAE</th>
-<th data-quarto-table-cell-role="th">RMSE</th>
-<th data-quarto-table-cell-role="th">R2</th>
+<th data-quarto-table-cell-role="th">conf_cases</th>
+<th data-quarto-table-cell-role="th">weekdate</th>
+<th data-quarto-table-cell-role="th">week</th>
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">temp_avg</th>
+<th data-quarto-table-cell-role="th">temp_max</th>
+<th data-quarto-table-cell-role="th">temp_min</th>
+<th data-quarto-table-cell-role="th">precip_total</th>
+<th data-quarto-table-cell-role="th">humidity_avg</th>
+<th data-quarto-table-cell-role="th">cases_1wk_later</th>
+<th data-quarto-table-cell-role="th">cases_2wk_later</th>
+<th data-quarto-table-cell-role="th">cases_4wk_later</th>
+<th data-quarto-table-cell-role="th">cases_8wk_later</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">0</th>
-<td>Baseline (Train Mean)</td>
+<td>0.0</td>
+<td>1986-01-01</td>
 <td>1</td>
-<td>47.529</td>
-<td>47.970</td>
-<td>-53.663</td>
+<td>1986</td>
+<td>23.562857</td>
+<td>26.94</td>
+<td>21.56</td>
+<td>7.20</td>
+<td>80.501429</td>
+<td>1.0</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
 </tr>
 <tr class="even">
 <th data-quarto-table-cell-role="th">1</th>
-<td>Baseline (Train Mean)</td>
+<td>1.0</td>
+<td>1986-01-08</td>
 <td>2</td>
-<td>47.549</td>
-<td>47.991</td>
-<td>-53.490</td>
+<td>1986</td>
+<td>23.475714</td>
+<td>26.62</td>
+<td>21.20</td>
+<td>20.76</td>
+<td>80.862857</td>
+<td>1.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
 </tr>
 <tr class="odd">
 <th data-quarto-table-cell-role="th">2</th>
-<td>Baseline (Train Mean)</td>
+<td>1.0</td>
+<td>1986-01-15</td>
+<td>3</td>
+<td>1986</td>
+<td>23.344286</td>
+<td>26.51</td>
+<td>20.92</td>
+<td>13.56</td>
+<td>79.211429</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>0.0</td>
+<td>1986-01-22</td>
 <td>4</td>
-<td>47.662</td>
-<td>48.104</td>
-<td>-53.592</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">3</th>
-<td>Baseline (Train Mean)</td>
-<td>8</td>
-<td>48.187</td>
-<td>48.539</td>
-<td>-68.247</td>
-</tr>
-</tbody>
-</table>
-
-</div>
-</div>
-</div>
-</section>
-<section id="model-comparison" class="level1">
-<h1>Model Comparison</h1>
-<div id="4d4c5718" class="cell" data-execution_count="7">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>all_results <span class="op">=</span> pd.concat(</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    [</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        results_df,</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>        pd.DataFrame(lstm_results),</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        baseline_results_df</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    ],</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    ignore_index<span class="op">=</span><span class="va">True</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>all_results.sort_values([<span class="st">&quot;Horizon&quot;</span>, <span class="st">&quot;RMSE&quot;</span>]).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="7">
-<div>
-
-
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">Model</th>
-<th data-quarto-table-cell-role="th">Horizon</th>
-<th data-quarto-table-cell-role="th">MAE</th>
-<th data-quarto-table-cell-role="th">RMSE</th>
-<th data-quarto-table-cell-role="th">R2</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">12</th>
-<td>LSTM</td>
-<td>1</td>
-<td>4.766</td>
-<td>6.592</td>
-<td>-0.032</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">16</th>
-<td>Baseline (Train Mean)</td>
-<td>1</td>
-<td>47.529</td>
-<td>47.970</td>
-<td>-53.663</td>
+<td>1986</td>
+<td>23.412857</td>
+<td>26.94</td>
+<td>20.38</td>
+<td>3.89</td>
+<td>75.744286</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th">0</th>
-<td>Linear Regression</td>
-<td>1</td>
-<td>52.325</td>
-<td>55.903</td>
-<td>-73.236</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">2</th>
-<td>XGBoost</td>
-<td>1</td>
-<td>55.150</td>
-<td>72.485</td>
-<td>-123.810</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">1</th>
-<td>Random Forest</td>
-<td>1</td>
-<td>58.203</td>
-<td>73.560</td>
-<td>-127.539</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">13</th>
-<td>LSTM</td>
-<td>2</td>
-<td>3.988</td>
-<td>6.802</td>
-<td>-0.095</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">17</th>
-<td>Baseline (Train Mean)</td>
-<td>2</td>
-<td>47.549</td>
-<td>47.991</td>
-<td>-53.490</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">3</th>
-<td>Linear Regression</td>
-<td>2</td>
-<td>53.096</td>
-<td>57.136</td>
-<td>-76.233</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">5</th>
-<td>XGBoost</td>
-<td>2</td>
-<td>54.697</td>
-<td>68.632</td>
-<td>-110.442</td>
-</tr>
-<tr class="even">
 <th data-quarto-table-cell-role="th">4</th>
-<td>Random Forest</td>
-<td>2</td>
-<td>57.319</td>
-<td>70.559</td>
-<td>-116.786</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">14</th>
-<td>LSTM</td>
-<td>4</td>
-<td>4.079</td>
-<td>6.819</td>
-<td>-0.097</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">18</th>
-<td>Baseline (Train Mean)</td>
-<td>4</td>
-<td>47.662</td>
-<td>48.104</td>
-<td>-53.592</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">6</th>
-<td>Linear Regression</td>
-<td>4</td>
-<td>55.031</td>
-<td>60.101</td>
-<td>-84.216</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">8</th>
-<td>XGBoost</td>
-<td>4</td>
-<td>54.546</td>
-<td>66.753</td>
-<td>-104.123</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">7</th>
-<td>Random Forest</td>
-<td>4</td>
-<td>57.284</td>
-<td>69.999</td>
-<td>-114.596</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">15</th>
-<td>LSTM</td>
-<td>8</td>
-<td>3.881</td>
-<td>6.117</td>
-<td>-0.100</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">19</th>
-<td>Baseline (Train Mean)</td>
-<td>8</td>
-<td>48.187</td>
-<td>48.539</td>
-<td>-68.247</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">9</th>
-<td>Linear Regression</td>
-<td>8</td>
-<td>60.044</td>
-<td>66.274</td>
-<td>-128.095</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">11</th>
-<td>XGBoost</td>
-<td>8</td>
-<td>59.105</td>
-<td>73.090</td>
-<td>-156.017</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">10</th>
-<td>Random Forest</td>
-<td>8</td>
-<td>60.904</td>
-<td>73.163</td>
-<td>-156.329</td>
+<td>0.0</td>
+<td>1986-01-29</td>
+<td>5</td>
+<td>1986</td>
+<td>23.582857</td>
+<td>26.98</td>
+<td>20.97</td>
+<td>17.55</td>
+<td>77.205714</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
 </tr>
 </tbody>
 </table>
 
 </div>
 </div>
+</div>
+</section>
+<section id="quick-checks" class="level1">
+<h1>Quick checks</h1>
+<div id="658bb00b" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(full_df.shape)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(full_df.isna().<span class="bu">sum</span>())</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(full_df.tail(<span class="dv">10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>(1976, 13)
+conf_cases         0
+weekdate           0
+week               0
+year               0
+temp_avg           0
+temp_max           0
+temp_min           0
+precip_total       0
+humidity_avg       0
+cases_1wk_later    0
+cases_2wk_later    0
+cases_4wk_later    0
+cases_8wk_later    0
+dtype: int64
+      conf_cases   weekdate  week  year   temp_avg  temp_max  temp_min  \
+1966        36.0 2023-10-22    43  2023  27.828571     31.97     25.65   
+1967        36.0 2023-10-29    44  2023  27.720000     30.84     25.32   
+1968        45.0 2023-11-05    45  2023  27.632857     31.21     25.40   
+1969        47.0 2023-11-12    46  2023  27.461429     30.52     24.81   
+1970        53.0 2023-11-19    47  2023  26.910000     30.25     24.59   
+1971        42.0 2023-11-26    48  2023  26.727143     30.24     23.94   
+1972        55.0 2023-12-03    49  2023  26.817143     30.49     23.89   
+1973        56.0 2023-12-10    50  2023  25.854286     29.44     23.57   
+1974        54.0 2023-12-17    51  2023  25.577143     29.31     23.30   
+1975        49.0 2023-12-24    52  2023  25.400000     29.17     22.18   
+
+      precip_total  humidity_avg  cases_1wk_later  cases_2wk_later  \
+1966         56.53     79.941429             36.0             45.0   
+1967         46.75     80.952857             45.0             47.0   
+1968         30.26     81.062857             47.0             53.0   
+1969         15.58     79.017143             53.0             42.0   
+1970         26.93     80.805714             42.0             55.0   
+1971          2.74     76.820000             55.0             56.0   
+1972          8.22     76.294286             56.0             54.0   
+1973         29.62     79.922857             54.0             49.0   
+1974         18.09     79.378571             49.0             40.0   
+1975          5.25     74.148750             40.0             49.0   
+
+      cases_4wk_later  cases_8wk_later  
+1966             53.0             54.0  
+1967             42.0             49.0  
+1968             55.0             40.0  
+1969             56.0             49.0  
+1970             54.0             48.0  
+1971             49.0             61.0  
+1972             40.0             61.0  
+1973             49.0             63.0  
+1974             48.0             57.0  
+1975             61.0             51.0  </code></pre>
+</div>
+</div>
+</section>
+<section id="save-df-as-csv-to-data-folder" class="level1">
+<h1>Save df as CSV to data/ folder</h1>
+<div id="3ee0de58" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>full_df.to_csv(<span class="st">&quot;../data/full_df.csv&quot;</span>, index<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 
